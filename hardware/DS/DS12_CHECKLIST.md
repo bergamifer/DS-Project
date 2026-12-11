@@ -42,7 +42,7 @@
 
 ### 0.2 Esquemático — todo en una pasada
 
-- [ ] **Las 15 resistencias de bias del ADC** — tabla de red, pata y pieza en
+- [x] **Las 15 resistencias de bias del ADC** — 2026-12-11: dibujadas R174–R188, `verificar_bias_adc.py` da 16 de 16. Tabla de red, pata y pieza en
       [`DS12_BIAS_ADC_LISTA.md`](DS12_BIAS_ADC_LISTA.md). Al terminar, `tools/verificar_bias_adc.py`
       tiene que dar **16 de 16**.
 - [x] **Micrófono del STM32** (I2S2, DNP) más sus 100 nF, 10 µF y 100 kΩ → §F «Micrófono de banco». Dibujado el 2026-11-27: MK1, C332, C333, R172 en `stm32_custom`.
@@ -53,7 +53,7 @@
 - [ ] **Nombrar las 64 redes de parlante** `SPK_CH00_P/N`… → §C.
 - [ ] (Opcional) **Partir el `~SD` de los amplificadores en cuatro bancos** (PD14, PD15, PD5, PD6) —
       hoy las cuatro patas están al aire. Sólo si querés encendido escalonado: pide ruteo y firmware → §B.
-- [ ] **Series de MCLK unificadas en 33 Ω** — hoy siguen R145–R148 en 75 Ω y R131 en 33 Ω → §B.
+- [x] **Series de MCLK unificadas en 33 Ω** — 2026-12-11: R145–R148 pasan a 33 Ω (`C23140`, la misma pieza de R131). En el PCB falta ponerlas junto al STM32 → §B.
 - [ ] **C45/C46 de 0201 a 0402** — siguen en 0201 → §B.
 - [ ] **Barrel jack DC-005 (DNP)** — no está dibujado → §B.
 - [ ] (Opcional) **J7** — J5, J6 y J7 siguen siendo el mismo JST SH de 10 pines. Los PTC F4–F7 ya

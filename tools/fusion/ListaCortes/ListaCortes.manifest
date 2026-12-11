@@ -1,0 +1,8 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "Claude",
+	"description": {"": "Exporta tablas rectangulares para la lista de cortes"},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

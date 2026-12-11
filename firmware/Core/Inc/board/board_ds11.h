@@ -22,6 +22,12 @@
 #define BOARD_HAS_TIMING_LINE   0
 #define BOARD_HAS_JACK_LEDS     0   /* LEDs de J9 en PE12/PE13 (jack_leds.h) */
 #define BOARD_HAS_ID_JUMPER     0
+/* La DS11 no tiene micrófono en la placa, pero I2S2 sale a J5/J6: con
+ * `make MIC=1` se puede probar el código con un micrófono I2S colgado ahí
+ * (L/R a GND, y SD con un pull-down). Por defecto no existe. */
+#ifndef BOARD_HAS_BENCH_MIC
+#define BOARD_HAS_BENCH_MIC     0
+#endif
 #define ID_JUMPER_ESPERADO      1   /* PE15 al aire: lee el pull-up (board_common.h) */
 
 #endif /* __BOARD_DS11_H */

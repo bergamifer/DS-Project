@@ -28,6 +28,14 @@ BOARD_BUILD_DIR = build_ds12
 else
 $(error BOARD tiene que ser ds11 o ds12, y vino "$(BOARD)")
 endif
+# MIC=1: el micrófono I2S en una DS11, colgado de J5/J6 (Core/Inc/bench_mic.h).
+# En la DS12 ya viene prendido. Carpeta aparte, para no confundir binarios.
+ifeq ($(MIC),1)
+ifeq ($(BOARD),ds11)
+BOARD_DEF      += -DBOARD_HAS_BENCH_MIC=1
+BOARD_BUILD_DIR = build_mic
+endif
+endif
 TARGET = $(BOARD)_beamforming
 
 
@@ -88,6 +96,7 @@ Core/Src/ota.c \
 Core/Src/fw_version.c \
 Core/Src/power_guard.c \
 Core/Src/jack_leds.c \
+Core/Src/bench_mic.c \
 Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_sai.c \
 Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_sai_ex.c \
 Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_adc.c \
@@ -417,7 +426,7 @@ clean-boot:
 #######################################
 # Borra los builds de las DOS placas.
 clean:
-	-rm -fR build build_ds12 build_test
+	-rm -fR build build_ds12 build_mic build_test
 
 #######################################
 # Tests de host: corren en la Mac, sin placa.
@@ -441,6 +450,7 @@ TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -ICore/Inc
 HOST_TESTS = \
   power_guard:-DPGD_ESTABLE_MS=0u,-DPGD_MAX_RESTAUR=200u,-DPGD_VENTANA_MS=1u \
   vbus_detect:-DVBUS_ESTABLE_MS=0u \
+  mic_sync:-DMIC_MARGEN=0u,-DMIC_ATRASO_TOPE=8u,-DMIC_SIEMPRE_RELEE=1,-DMIC_IGNORA_ATRASO=1 \
   jack_leds:-DJL_EXIGE_GUARDIA=0u,-DJL_LATIDO_ON_MS=0u,-DJL_LENTO_MEDIO_MS=100000000u,-DJL_RAPIDO_MEDIO_MS=500u
 
 test:

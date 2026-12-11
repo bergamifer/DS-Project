@@ -7,7 +7,7 @@ Baja una captura del ADC de la DS11 y la analiza.
     python3 tools/captura.py --host 192.168.1.5
     python3 tools/captura.py captura.ds         # analiza un archivo ya bajado
 
-Escribe un .wav de 8 canales a 48 kHz —abrible con Audacity o cualquier editor—
+Escribe un .wav de 8 canales (9 en la DS12: el último es el micrófono de banco) a 48 kHz —abrible con Audacity o cualquier editor—
 y saca por pantalla lo que uno normalmente querria calcular a mano: nivel por
 entrada, frecuencia dominante, y el retardo entre canales por correlacion
 cruzada.
@@ -212,7 +212,10 @@ def analizar(x, rate, shift, peak, f_red=50.0):
             # Para ruido el argmax es azar: mostrarlo invita a leer una causa
             # donde no hay ninguna. El desglose por bandas de abajo es lo util.
             marca, fcol = "   (piso de ruido)", f"{'--':>10}   "
-        print(f"{c:>4} {pk:>10} {db:>6.1f}  {dbr:>8.1f}  {fcol}{marca}")
+        # En la DS12 la captura trae un noveno canal: el micrófono de banco MK1
+        # (firmware/Core/Inc/bench_mic.h), alineado muestra a muestra con el ADC.
+        ent = "mic" if c == 8 else str(c)
+        print(f"{ent:>4} {pk:>10} {db:>6.1f}  {dbr:>8.1f}  {fcol}{marca}")
 
     if mudos:
         diagnostico_ruido(x, espectro, freqs, mudos, rate, f_red)

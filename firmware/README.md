@@ -10,7 +10,8 @@ make -j4                 # Compilar para la DS11 (por defecto)
 make -j4 BOARD=ds12      # Compilar para la DS12
 make flash-stlink        # Flash via ST-Link SWD
 make clean && make -j4   # Clean build (clean borra las dos placas)
-make test                # Tests de host, en la Mac y sin placa (hoy: la guarda de +5VA)
+make test                # Tests de host, en la Mac y sin placa (guarda de +5VA, VBUS, LEDs, micrófono)
+make MIC=1               # DS11 con un micrófono I2S en J5/J6, en build_mic/
 ```
 
 `make test` compila además versiones rotas a propósito (mutantes) y exige que el test las
@@ -64,6 +65,7 @@ Makefile                    # BOARD ?= ds11 → TARGET = $(BOARD)_beamforming
 | SAI1_A+B | PE2-6, PE3 | DAC0+DAC1 (ch 0-15) |
 | SAI2_A+B | PD11-13, PE11 | DAC2+DAC3 (ch 16-31) |
 | SAI3_B | PD8-10 | ADC RX (2ch) |
+| I2S2 (SPI2) | PB12(WS), PB13(CK), PB14(SDI) | Micrófono de banco MK1, DS12 (`bench_mic.c`), noveno canal de `/capture` |
 | UART4 | PA0(TX), PA1(RX) | ESP32 link (115200 8N1) |
 | UART7 | PA8(RX), PA15(TX) | Debug serial (STLink) |
 | I2C1 | PB8(SCL), PB9(SDA) | 4x PCM1690 DAC config |

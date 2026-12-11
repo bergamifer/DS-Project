@@ -1,5 +1,10 @@
 # DS12 — las 15 resistencias de bias del ADC que faltan
 
+> **2026-12-11: dibujadas las 15.** R174–R188 en la hoja `ADC_AK5538`, sobre las etiquetas que ya
+> estaban puestas, con un bus a la red `VCM_ADC` (el nodo de C58/C62, que antes no tenía nombre).
+> `tools/verificar_bias_adc.py` da **16 de 16**. R172 y R173 quedaron tomadas por los micrófonos, por eso
+> la numeración real arranca en R174. Falta el PCB (Update PCB from Schematic).
+>
 > **2026-11-18.** Derivado del esquemático guardado (commit `b31521d`) con `tools/sch2net.py`, no a ojo.
 > Hecho para **dibujar sin tener que descubrir nada**: qué red, qué valor, qué pieza. Si esta lista y el
 > esquemático se contradicen, gana el esquemático — y corre `tools/verificar_bias_adc.py`.
@@ -25,22 +30,22 @@ Los números R172… son sugeridos: KiCad numera solo al anotar, y R168 está li
 
 | Entrada | Pata de IC3 | Ya hay en la red | Resistencia | |
 |---|---|---|---|---|
-| `AIN1N` | 60 | R129 (470 Ω) · C280 (100 pF) | R172 | ☐ |
-| `AIN1P` | 59 | R130 (470 Ω) · C281 (100 pF) | R173 | ☐ |
-| `AIN2N` | 63 | R127 (470 Ω) · C278 (100 pF) | R174 | ☐ |
-| `AIN2P` | 64 | R128 (470 Ω) · C279 (100 pF) | R175 | ☐ |
-| `AIN3N` | 4 | R125 (470 Ω) · C276 (100 pF) | R176 | ☐ |
-| `AIN3P` | 3 | R126 (470 Ω) · C277 (100 pF) | R177 | ☐ |
+| `AIN1N` | 60 | R129 (470 Ω) · C280 (100 pF) | **R174** | ✅ dibujada (2026-12-11) |
+| `AIN1P` | 59 | R130 (470 Ω) · C281 (100 pF) | **R175** | ✅ dibujada (2026-12-11) |
+| `AIN2N` | 63 | R127 (470 Ω) · C278 (100 pF) | **R176** | ✅ dibujada (2026-12-11) |
+| `AIN2P` | 64 | R128 (470 Ω) · C279 (100 pF) | **R177** | ✅ dibujada (2026-12-11) |
+| `AIN3N` | 4 | R125 (470 Ω) · C276 (100 pF) | **R178** | ✅ dibujada (2026-12-11) |
+| `AIN3P` | 3 | R126 (470 Ω) · C277 (100 pF) | **R179** | ✅ dibujada (2026-12-11) |
 | `AIN4N` | 7 | R123 (470 Ω) · C274 (100 pF) | **R171** | ✅ ya dibujada |
-| `AIN4P` | 8 | R124 (470 Ω) · C275 (100 pF) | R178 | ☐ |
-| `AIN5N` | 10 | R121 (470 Ω) · C288 (100 pF) | R179 | ☐ |
-| `AIN5P` | 9 | R122 (470 Ω) · C289 (100 pF) | R180 | ☐ |
-| `AIN6N` | 13 | R119 (470 Ω) · C286 (100 pF) | R181 | ☐ |
-| `AIN6P` | 14 | R120 (470 Ω) · C287 (100 pF) | R182 | ☐ |
-| `AIN7N` | 18 | R117 (470 Ω) · C284 (100 pF) | R183 | ☐ |
-| `AIN7P` | 17 | R118 (470 Ω) · C285 (100 pF) | R184 | ☐ |
-| `AIN8N` | 21 | R115 (470 Ω) · C282 (100 pF) | R185 | ☐ |
-| `AIN8P` | 22 | R116 (470 Ω) · C283 (100 pF) | R186 | ☐ |
+| `AIN4P` | 8 | R124 (470 Ω) · C275 (100 pF) | **R180** | ✅ dibujada (2026-12-11) |
+| `AIN5N` | 10 | R121 (470 Ω) · C288 (100 pF) | **R181** | ✅ dibujada (2026-12-11) |
+| `AIN5P` | 9 | R122 (470 Ω) · C289 (100 pF) | **R182** | ✅ dibujada (2026-12-11) |
+| `AIN6N` | 13 | R119 (470 Ω) · C286 (100 pF) | **R183** | ✅ dibujada (2026-12-11) |
+| `AIN6P` | 14 | R120 (470 Ω) · C287 (100 pF) | **R184** | ✅ dibujada (2026-12-11) |
+| `AIN7N` | 18 | R117 (470 Ω) · C284 (100 pF) | **R185** | ✅ dibujada (2026-12-11) |
+| `AIN7P` | 17 | R118 (470 Ω) · C285 (100 pF) | **R186** | ✅ dibujada (2026-12-11) |
+| `AIN8N` | 21 | R115 (470 Ω) · C282 (100 pF) | **R187** | ✅ dibujada (2026-12-11) |
+| `AIN8P` | 22 | R116 (470 Ω) · C283 (100 pF) | **R188** | ✅ dibujada (2026-12-11) |
 
 ## Cómo se comprueba
 

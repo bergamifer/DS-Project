@@ -123,13 +123,29 @@ I2S** a la vez: quedarían dos fuentes sobre la misma línea de datos.
 
 ## Firmware
 
-**El firmware no usa I2S2** (verificado el 2026-11-10): no hay ninguna referencia a SPI2 ni a I2S2
-en `main.c` ni en `stm32h7xx_hal_msp.c`. Para usar el micrófono hay que:
+> **2026-12-11: el firmware del STM32 ya lo usa** (`firmware/Core/Src/bench_mic.c`, compilado, test
+> de host del alineado con cuatro mutantes; **sin probar en placa**: todavía no hay DS12 ni MK1
+> soldado). Lo que hace:
+>
+> - I2S2 **maestro receptor** por registros (el módulo I2S del HAL no está en el repo), Philips,
+>   2 × 32 bits, **SCK 3,072 MHz**, con el reloj del **mismo PLL3 del audio** (24,576 MHz / 512 =
+>   48 kHz exactos). DMA2_Stream7 circular a un anillo de 2048 tramas en RAM_D2, **sin
+>   interrupciones**.
+> - El micrófono entra como **noveno canal de `GET /capture`**, en la misma escala de 24 bits que
+>   las ocho entradas del AK5538 y **alineado muestra a muestra** con ellas: el retardo entre lo que
+>   salió por un parlante y lo que oyó el micrófono se mide en una sola captura. `tools/captura.py`
+>   lo muestra como «mic». Entre un arranque y otro el desfasaje fijo ADC↔micrófono puede cambiar
+>   en una muestra (20,8 µs); dentro de un mismo arranque es constante (`Core/Inc/mic_sync.h`).
+> - Cada 10 s el log serie imprime `MIC: pico=… rms=…`, o `MIC: sin señal (¿MK1 soldado?)`.
+> - No elige el canal por la pata L/R: mira cuál de las dos ranuras trae datos.
+> - En una **DS11** se puede probar igual, con un micrófono I2S colgado de J5/J6 (son las mismas
+>   redes): `make MIC=1`, sale en `build_mic/`.
+>
+> Lo que sigue es cómo estaba antes, por si hace falta el porqué.
 
-- habilitar el módulo I2S del HAL (`HAL_I2S_MODULE_ENABLED` está comentado en
-  `stm32h7xx_hal_conf.h`) y sumar su fuente al `Makefile`;
-- configurar I2S2 como **maestro receptor**: el micrófono es esclavo y necesita que el STM32 le dé
-  SCK y WS.
+**El firmware no usaba I2S2** (verificado el 2026-11-10): no había ninguna referencia a SPI2 ni a
+I2S2 en `main.c` ni en `stm32h7xx_hal_msp.c`. Para usar el micrófono había que configurar I2S2 como
+**maestro receptor**: el micrófono es esclavo y necesita que el STM32 le dé SCK y WS.
 
 Con el 100 kΩ puesto no hace falta el pull-down interno de PB14.
 

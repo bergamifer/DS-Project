@@ -32,6 +32,7 @@
 #include "power_guard.h"
 #include "vbus_detect.h"
 #include "jack_leds.h"
+#include "bench_mic.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -1841,6 +1842,25 @@ static volatile int16_t sync_us_last = 0;   /* último SYNC entre bancos, ver el
 typedef enum { CAP_IDLE = 0, CAP_FILL, CAP_READY } cap_state_t;
 
 static int32_t cap_buf[CAP_MAX_SAMPLES][ADC_CHANNELS] __attribute__((section(".axi_ram")));
+
+/* DS12: el micrófono de banco (bench_mic.h) es un NOVENO canal de la captura,
+ * en la misma escala de 24 bits y alineado muestra a muestra con las ocho
+ * entradas del ADC. 32 kB más de AXI SRAM. En la DS11 la captura sigue igual. */
+#if BOARD_HAS_BENCH_MIC
+static int32_t cap_mic[CAP_MAX_SAMPLES] __attribute__((section(".axi_ram")));
+#define CAP_NCH  (ADC_CHANNELS + 1u)
+#else
+#define CAP_NCH  ADC_CHANNELS
+#endif
+
+/* Muestra `ch` de la trama `i` de la captura: 0–7 el ADC, 8 el micrófono. */
+static inline int32_t Cap_Muestra(uint32_t i, uint32_t ch)
+{
+#if BOARD_HAS_BENCH_MIC
+  if (ch == ADC_CHANNELS) return cap_mic[i];
+#endif
+  return cap_buf[i][ch];
+}
 static volatile cap_state_t cap_state = CAP_IDLE;
 static volatile uint16_t    cap_want = 0;      /* muestras pedidas */
 static volatile uint16_t    cap_count = 0;     /* muestras ya guardadas */
@@ -2815,6 +2835,11 @@ int main(void)
 #if BOARD_HAS_VBUS_SENSE
   VBUS_Init();
 #endif
+#if BOARD_HAS_BENCH_MIC
+  /* Después del SAI3: los dos DMA ya andan cuando Process_ADC_Half engancha. */
+  BenchMic_Init();
+  UART_Print("MIC: I2S2 en PB12/13/14, 48 kHz del PLL3; noveno canal de /capture\r\n");
+#endif
 
   /* Identidad de la placa, en el banner. */
   snprintf(uart_buf, sizeof(uart_buf), "PLACA: firmware %s, jumper PE15 = %u (espera %u)%s\r\n",
@@ -3235,8 +3260,8 @@ int main(void)
           cap_info_due = 0;
           int32_t pk = 0;
           for (uint32_t i = 0; i < cap_want; i++)
-            for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++) {
-              int32_t v = cap_buf[i][ch];
+            for (uint32_t ch = 0; ch < CAP_NCH; ch++) {
+              int32_t v = Cap_Muestra(i, ch);
               if (v < 0) v = -v;
               if (v > pk) pk = v;
             }
@@ -3246,17 +3271,17 @@ int main(void)
 
           ds_cap_info_t info;
           info.n_samples   = cap_want;
-          info.n_channels  = ADC_CHANNELS;
+          info.n_channels  = CAP_NCH;
           info.shift       = cap_shift;
           info.rate_hz     = 48000;
           info.peak        = cap_peak;
-          info.total_bytes = (uint32_t)cap_want * ADC_CHANNELS * 2u;
+          info.total_bytes = (uint32_t)cap_want * CAP_NCH * 2u;
           UART_Protocol_SendCapInfo(&info);
         }
 
         uint32_t coff;
         if (UART_Protocol_GetCapRead(&coff)) {
-          uint32_t total = (uint32_t)cap_want * ADC_CHANNELS * 2u;
+          uint32_t total = (uint32_t)cap_want * CAP_NCH * 2u;
           uint8_t  chunk[CAP_CHUNK_BYTES];
           uint16_t n = 0;
           if (cap_state == CAP_READY && coff < total) {
@@ -3265,7 +3290,7 @@ int main(void)
             /* offset en bytes → índice de muestra int16 → (i, ch) */
             for (uint16_t k = 0; k < n; k += 2) {
               uint32_t idx = (coff + k) / 2u;
-              int32_t  v   = cap_buf[idx / ADC_CHANNELS][idx % ADC_CHANNELS] >> cap_shift;
+              int32_t  v   = Cap_Muestra(idx / CAP_NCH, idx % CAP_NCH) >> cap_shift;
               if (v >  32767) v =  32767;      /* el autorrango lo evita, pero */
               if (v < -32768) v = -32768;      /* recortar es mejor que envolver */
               chunk[k]     = (uint8_t)((int16_t)v & 0xFF);
@@ -3724,6 +3749,25 @@ int main(void)
                 "     ADCpk: c0=%ld c1=%ld c2=%ld c3=%ld c4=%ld c5=%ld c6=%ld c7=%ld | RXdma=%lu/s\r\n",
                 (long)pk[0], (long)pk[1], (long)pk[2], (long)pk[3],
                 (long)pk[4], (long)pk[5], (long)pk[6], (long)pk[7], rx_per_sec);
+#if BOARD_HAS_BENCH_MIC
+  {
+    /* Micrófono de banco: pico desde el informe anterior (cada 10 s) y RMS de
+     * sus primeros 2 s, en cuentas de 24 bits
+     * (8388607 = fondo de escala), como ADCpk. "sin señal" = ninguna muestra
+     * distinta de cero: el micrófono no está soldado (es DNP) o no arrancó. */
+    int32_t mpk, mrms; uint8_t mpr;
+    BenchMic_Nivel(&mpk, &mrms, &mpr);
+    char mb[120];
+    if (mpr)
+      snprintf(mb, sizeof(mb), "     MIC: pico=%ld rms=%ld ranura=%u reeng=%u ovr=%lu\r\n",
+               (long)mpk, (long)mrms, (unsigned)BenchMic_Ranura(),
+               (unsigned)BenchMic_Reenganches(), (unsigned long)BenchMic_Desbordes());
+    else
+      snprintf(mb, sizeof(mb), "     MIC: sin señal (¿MK1 soldado?) ovr=%lu\r\n",
+               (unsigned long)BenchMic_Desbordes());
+    UART_Print(mb);
+  }
+#endif
   {
     /* Pasadas dobles por banco — ver dbl_fill. Con los cuatro en 0 el emisor
      * de los modos 19/20 no puede haber desfasado los bancos. */
@@ -6921,6 +6965,20 @@ static inline int32_t Tone_NextSample(void) {
 static void Process_ADC_Half(int32_t *rx_buf, uint32_t samples) {
   uint32_t wp = delay_write_pos;
 
+#if BOARD_HAS_BENCH_MIC
+  /* Micrófono de banco: qué tramas de su anillo van con ESTA mitad. Hay que
+   * decirle cuán tarde llega el lazo principal: lo que el DMA del ADC ya
+   * escribió de la mitad siguiente, en tramas de 8 palabras. */
+  uint32_t mic_ini;
+  {
+    const uint32_t total = ADC_BUFFER_SIZE * 2u;
+    uint32_t escritas = total - __HAL_DMA_GET_COUNTER(&hdma_sai3_b);
+    uint32_t fin_mitad = (rx_buf == audio_buffer_3b_rx) ? ADC_BUFFER_SIZE : 0u;
+    uint32_t atraso = ((escritas + total - fin_mitad) % total) / ADC_CHANNELS;
+    mic_ini = BenchMic_MitadAdc(samples, atraso);
+  }
+#endif
+
   /* Latch del pin OVF del AK5538. Antes se leía en el heartbeat, o sea UNA VEZ
    * POR SEGUNDO — y el `ADCpk` de ahí se calculaba sobre una sola ventana de
    * 10 ms, o sea el 1% del tiempo. Con ese muestreo se concluyó que "al ADC le
@@ -6960,6 +7018,9 @@ static void Process_ADC_Half(int32_t *rx_buf, uint32_t samples) {
       for (uint32_t ch = 0; ch < ADC_CHANNELS; ch++) {
         cap_buf[n][ch] = rx_buf[i * ADC_CHANNELS + ch] >> 8;
       }
+#if BOARD_HAS_BENCH_MIC
+      cap_mic[n] = BenchMic_Muestra(mic_ini + i);
+#endif
     }
     cap_count = (uint16_t)n;
     if (n >= cap_want) cap_state = CAP_READY;   /* el main loop hace el resto */

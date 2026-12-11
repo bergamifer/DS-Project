@@ -309,4 +309,13 @@
 #define ID_JUMPER_PIN           GPIO_PIN_15     // PE15 pata 45
 #define ID_JUMPER_PORT          GPIOE
 
+/* I2S2 — en las DOS placas sale a J6.1 (WS), J6.2 (CK) y J5.5 (SDI);
+ * verificado en el netlist del tag ds11-release y en el de la DS12. En la DS12
+ * además va al micrófono de banco MK1 (DNP). Lo usa bench_mic.c. */
+#define BENCH_MIC_WS_PIN        GPIO_PIN_12     // PB12 AF5 I2S2_WS  → J6/1, MK1.3
+#define BENCH_MIC_CK_PIN        GPIO_PIN_13     // PB13 AF5 I2S2_CK  → J6/2, MK1.6
+#define BENCH_MIC_SD_PIN        GPIO_PIN_14     // PB14 AF5 I2S2_SDI → J5/5, MK1.7
+#define BENCH_MIC_PORT          GPIOB
+#define BENCH_MIC_AF            GPIO_AF5_SPI2
+
 #endif /* __BOARD_COMMON_H */

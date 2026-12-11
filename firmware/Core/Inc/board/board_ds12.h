@@ -24,6 +24,7 @@
 #define BOARD_HAS_TIMING_LINE   1
 #define BOARD_HAS_JACK_LEDS     1   /* LEDs de J9 en PE12/PE13 (jack_leds.h) */
 #define BOARD_HAS_ID_JUMPER     1
+#define BOARD_HAS_BENCH_MIC     1   /* MK1 en I2S2, DNP (bench_mic.h) */
 #define ID_JUMPER_ESPERADO      0   /* PE15 a masa por JP3 + R36 (board_common.h) */
 
 /* LEDs de los jacks de J9 (jack_leds.h): LED 1 de los cuatro jacks juntos en
