@@ -37,6 +37,7 @@
 | **F9** | USB del STM32 (TinyUSB, `dwc2`, HSI48 + CRS): primero **CDC** (consola), después **DFU**, después **UAC2** | DS12_USB_STM32 §5 y §8; conectar sólo con PA5 alto | PA11, PA12, PA5 | después del bring-up |
 | **F10** | Línea de timing del ESP32 a PD2 (EXTI con sello de tiempo) | PL §3, sincronismo entre nodos | PD2 ← GPIO4 (R132) | cuando se trabaje el multi-nodo |
 | **F11** | `SPK_LAYOUT_2X16 = 1` atado a `BOARD_ds12` | hoy es un `#define` a mano (`main.c:94`) | — | fase 1 |
+| **F12** | **Micrófono de banco MK1** (I2S2, DNP) como noveno canal de `GET /capture` | que la placa se escuche a sí misma, alineada muestra a muestra con el ADC | PB12, PB13, PB14 | ✅ código 2026-12-11, sin probar en placa |
 
 Lo que **no** necesita firmware: C28, TDMIN, los capacitores de `+5V_AUX` y los LED de tensión. El reset del
 AK5538 al volver `+5VA` lo garantiza el hardware (D3 junto con PG), pero la *reconfiguración* es de F5.
@@ -265,6 +266,25 @@ Va todo detrás de `BOARD_HAS_5VA_SENSE`.
    Medir CPU contra `docs/ds11_perf.md` en cada paso.
 3. **F10:** PD2 como EXTI con sello de tiempo (contador DWT). El ESP32 maneja GPIO4 como salida activa en bajo. El
    protocolo de sincronismo es parte del trabajo de multi-nodo (`docs/multinodo` / `esp32_roles`), no de este plan.
+
+### F12 — Micrófono de banco (2026-12-11) 🟡 código y test de host hechos, falta la placa
+
+> - `Core/Src/bench_mic.c` + `Core/Inc/bench_mic.h`: I2S2 maestro receptor por registros, reloj de
+>   núcleo = pll3_p (24,576 MHz, el mismo del SAI), 48 kHz exactos, SCK 3,072 MHz. DMA2_Stream7
+>   circular, sin interrupciones, a un anillo de 2048 tramas (16 kB de RAM_D2).
+> - `Core/Inc/mic_sync.h`: qué tramas del micrófono van con cada mitad del ADC. Engancha una vez
+>   descontando lo tarde que llegó el lazo principal (medido con el DMA del ADC) y después cuenta;
+>   re-engancha sólo si los datos ya no están. `make test` lo prueba con 60+ escenarios
+>   (fases, atrasos de 15 ms, arranques tardíos, DMA reiniciado) y cuatro mutantes.
+> - `GET /capture` pasa a 9 canales en la DS12 (`n_channels` y `total_bytes` ya viajaban en la
+>   cabecera: el ESP32 y `tools/captura.py` no necesitaron cambios de formato).
+> - **DS11: binario byte a byte idéntico** (`GIT_ID=00000000 BUILD_EPOCH=0`, `cmp`, build limpio).
+>   `make MIC=1` lo habilita en una DS11 para probarlo con un micrófono en J5/J6.
+>
+> **Pruebas en placa:** sin MK1 tiene que decir `MIC: sin señal` y `ovr=0`; con MK1, aplaudir y ver
+> subir `pico`; una captura con el modo 1 (channel walker) tiene que mostrar el tono en el canal
+> «mic»; dos capturas seguidas del mismo parlante, el mismo retardo; y `RXdma`/`fill ADC` sin cambios
+> contra el firmware sin micrófono (la invariante 200/0/0).
 
 ## 3. Qué se prueba dónde
 
