@@ -8832,7 +8832,7 @@
 				)
 			)
 		)
-		(property "Value" "75"
+		(property "Value" "33"
 			(at 62.23 78.232 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8908,7 +8908,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "0603WAF750JT5E"
+		(property "Manufacturer_Part_Number" "CRCW060333R0FKEA"
 			(at 62.23 80.01 90)
 			(hide yes)
 			(show_name no)
@@ -8919,7 +8919,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C4275"
+		(property "LCSC" "C23140"
 			(at 62.23 80.01 90)
 			(hide yes)
 			(show_name no)
